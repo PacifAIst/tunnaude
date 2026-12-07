@@ -1,0 +1,30 @@
+# Secrets and local state: never commit these.
+# config.json holds your password hash and 2FA secret; state/ holds the token database and audit log.
+config.json
+config-*.json
+!config.example.json
+state/
+state-*/
+*.db
+*.db-wal
+*.db-shm
+*.part
+audit.log*
+server.log
+launchd.log
+
+# Python / tooling
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+node_modules/
+.wrangler/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

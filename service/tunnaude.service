@@ -1,0 +1,31 @@
+# systemd unit for Linux. Edit the 4 CHANGE-ME lines, then:
+#   sudo cp service/tunnaude.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now tunnaude
+#   journalctl -u tunnaude -f
+# cloudflared runs as its own service: `sudo cloudflared service install <TOKEN>` (dashboard route)
+# or `sudo cloudflared service install` with /etc/cloudflared/config.yml (command-line route).
+
+[Unit]
+Description=Tunnaude MCP gateway (shares one folder with Claude)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=CHANGE-ME-your-user
+WorkingDirectory=/opt/tunnaude
+ExecStart=/opt/tunnaude/.venv/bin/python /opt/tunnaude/tunnaude.py --config /opt/tunnaude/config.json serve
+Restart=on-failure
+RestartSec=5
+
+# Sandbox: the process may write only to its state folder and the shared folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/tunnaude/state
+ReadWritePaths=/CHANGE-ME/path/to/shared/folder
+# For a read-only share, drop the line above and Tunnaude cannot write there even if misconfigured.
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS launchd agent. Replace /Users/YOU/tunnaude (3 places), then:
+       cp service/com.tunnaude.server.plist ~/Library/LaunchAgents/
+       launchctl load -w ~/Library/LaunchAgents/com.tunnaude.server.plist
+     Logs: /Users/YOU/tunnaude/state/launchd.log
+     cloudflared: `sudo cloudflared service install <TOKEN>` (dashboard route). -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.tunnaude.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/YOU/tunnaude/.venv/bin/python</string>
+    <string>/Users/YOU/tunnaude/tunnaude.py</string>
+    <string>serve</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/YOU/tunnaude</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/Users/YOU/tunnaude/state/launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/tunnaude/state/launchd.log</string>
+</dict>
+</plist>

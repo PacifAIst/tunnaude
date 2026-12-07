@@ -1,0 +1,23 @@
+# cloudflared config for Tunnaude - ONLY needed for the command-line route (README, Step 2, option B).
+# If you created the tunnel in the Cloudflare dashboard (option A), you don't need this file.
+#
+#   cloudflared tunnel login                                  # opens a browser, pick tunnaude.com
+#   cloudflared tunnel create tunnaude                        # prints the tunnel UUID + writes <UUID>.json
+#   cloudflared tunnel route dns tunnaude mcp.tunnaude.com    # creates the proxied CNAME
+#   cloudflared tunnel --config <this file> run tunnaude      # foreground test
+#
+# Copy to ~/.cloudflared/config.yml (Linux/macOS) or %USERPROFILE%\.cloudflared\config.yml (Windows).
+
+tunnel: tunnaude
+credentials-file: /home/YOU/.cloudflared/REPLACE-WITH-TUNNEL-UUID.json   # Windows: C:\Users\YOU\.cloudflared\<UUID>.json
+
+ingress:
+  - hostname: mcp.tunnaude.com
+    # 127.0.0.1, not "localhost": localhost can resolve to ::1 while Tunnaude listens on IPv4 only.
+    service: http://127.0.0.1:8787
+    originRequest:
+      connectTimeout: 10s
+      # Keep the original Host header (mcp.tunnaude.com): Tunnaude checks it against public_url.
+  - service: http_status:404
+
+# Quick Tunnels (*.trycloudflare.com) are not suitable: the URL changes on every restart.

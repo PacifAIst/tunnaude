@@ -1,0 +1,32 @@
+{
+  "public_url": "https://mcp.tunnaude.com",
+  "root_dir": "C:/Users/YOU/TunnaudeShare",
+  "password_hash": "scrypt$...written by: python tunnaude.py setup / set-password",
+  "totp_secret": "written by setup / totp, or null to disable 2FA",
+  "read_only": false,
+  "allow_delete": false,
+  "mcp_path": "/mcp",
+  "bind_host": "127.0.0.1",
+  "bind_port": 8787,
+  "tunnel_backend": "cloudflare",
+  "browser_url": "",
+  "state_dir": "state",
+  "allowed_redirect_uris": [
+    "https://claude.ai/api/mcp/auth_callback",
+    "https://claude.com/api/mcp/auth_callback"
+  ],
+  "allow_loopback_redirects": false,
+  "access_token_ttl": 3600,
+  "refresh_token_ttl": 2592000,
+  "max_read_bytes": 2000000,
+  "max_write_bytes": 5000000,
+  "native_file_transfer": "auto",
+  "max_upload_bytes": 95000000,
+  "max_inline_bytes": 1048576,
+  "show_hidden": false,
+  "trust_proxy_headers": true,
+  "login_max_failures_per_ip": 5,
+  "login_max_failures_global": 30,
+  "refresh_reuse_grace_seconds": 20,
+  "log_level": "INFO"
+}
