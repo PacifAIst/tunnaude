@@ -1,4 +1,6 @@
-<p align="center"><img src="tunnaude_linkedin.png" width="320" alt="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt"></p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/PacifAIst/tunnaude/main/assets/tunnaude_linkedin.png" width="320" alt="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt">
+</p>
 
 # Tunnaude
 
