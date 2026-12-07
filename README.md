@@ -1,7 +1,7 @@
 ### What if you could ask Claude WEB to work with a folder of files on your own computer, using a FREE account? With Tunnaude now you can 🐟
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/PacifAIst/tunnaude/main/assets/tunnaude_linkedin.png" width="320" alt="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt">
+  <img src="https://raw.githubusercontent.com/PacifAIst/tunnaude/main/assets/tunnaude_linkedin.png" alt="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt">
 </p>
 
 # Tunnaude
