@@ -24,18 +24,30 @@ draws coloured squares instead.
 
 ## Run the workflow with Claude
 
-1. **Put the sample inside your shared folder.** Claude only sees the folder you shared during
-   `setup`, not Tunnaude's install folder. Copy `sample/snake/` there so it ends up as
-   `<shared folder>/sample/snake/art/...`.
+1. **Make the sample reachable.** Claude only sees the folder you shared during `setup`. Paths in
+   your prompt start inside that folder. You can do either of these:
+   * **Share this folder itself** (simplest for a first test): answer `setup`'s folder question with
+     the path of `sample/snake`. The sprites are then at `art/`.
+   * **Copy it into your shared folder**, so it ends up as `<shared folder>/sample/snake/art/...`.
+     The sprites are then at `sample/snake/art/`.
 2. **Check the files:** `python verify.py --config <tunnaude folder>/config.json`. With the default
    settings every sprite prints
    `art/head.png (0.1 KB, 16x16) → Base64 fallback today; native FT when available`.
-3. **Ask Claude** (Tunnaude switched on in the chat):
-   *"Read the art files in sample/snake/art/, then generate a snake game that uses them."*
+3. **Ask Claude** (Tunnaude switched on in the chat). If you shared this folder itself:
+   *"Read the art files in art/, then generate a snake game that uses them. Save it as my_snake.py."*
+   If you copied it, write `sample/snake/art/` and `sample/snake/my_snake.py` instead. A new file
+   name keeps the reference `snake.py` as it is.
+4. **Run the game yourself:** `python my_snake.py` in the folder where Claude saved it. Claude can
+   read and write files through Tunnaude, but it can't run programs on your computer.
+
+**Tested on claude.ai on 7 December 2026**, sharing this folder itself. Claude called
+`directory_tree`, then `read_image` on all four sprites, read `make_art.py` and this README, and
+saved `my_snake.py` with `write_text_file`. It didn't touch `snake.py`. The game it wrote loaded all
+four PNGs, rotated the head sprite for each direction, and played, paused and restarted correctly.
 
 What Claude does with Tunnaude's tools:
 
-* **`list_directory` / `search_files`** to find the PNGs.
+* **`directory_tree`, `list_directory` or `search_files`** to find the PNGs.
 * **`read_image`** on each PNG. This is how Claude *sees* the sprites (a normal MCP image block).
   It is not a file transfer and works the same everywhere.
 * **`get_file`**, only if it wants the raw bytes, for example to embed the sprites inside a
@@ -43,11 +55,12 @@ What Claude does with Tunnaude's tools:
   claude.ai doesn't offer native file transfer to custom connectors (checked 2026-12-07). Whether
   claude.ai passes that Base64 resource on to Claude's own code sandbox is outside Tunnaude's control
   and untested. You don't need it here: `snake.py` loads the PNGs from `art/` at runtime.
-* **`write_text_file`** to save the game as `sample/snake/snake.py`, but only if you approve the
-  write (Claude asks before using write tools). Otherwise copy the code from the chat into `snake.py`.
+* **`write_text_file`** to save the game under the name you asked for. Claude asks before using
+  write tools, unless you chose *Allow always*. If you'd rather not allow writes, copy the code from
+  the chat into a file yourself.
 
-Then run `python snake.py`. The `snake.py` in this folder is a reference for what a good answer looks
-like.
+The `snake.py` in this folder is a reference for what a good answer looks like
+(`python snake.py --test` checks its rules without opening a window).
 
 ## Honest limits
 

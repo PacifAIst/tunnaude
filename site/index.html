@@ -100,8 +100,9 @@ nav{gap:.9rem}dl.status{grid-template-columns:1fr;gap:.15rem}dl.status dd{margin
   <dl class="status">
     <dt class="yes">yes</dt>
     <dd><b>Connector, sign-in and tools.</b> Password plus optional authenticator code, OAuth with PKCE,
-    read and write tools. Tested against a local imitation of Claude's documented flow; pressing Connect in
-    Claude is the real test.</dd>
+    read and write tools. <b>Works on claude.ai</b> (tested 7 December 2026): Claude registered itself,
+    signed in with the password, looked at the snake sprites and wrote the game into the shared folder.
+    Claude's Free plan allows one custom connector, which is all Tunnaude needs.</dd>
     <dt class="part">base64</dt>
     <dd><b>File transfer on claude.ai.</b> Files up to 1 MiB, sent inline. claude.ai does not offer native file
     transfer to custom connectors.</dd>
@@ -142,17 +143,42 @@ your shared folder</pre>
 </section>
 
 <section aria-labelledby="start">
-  <h2 id="start"><span class="ps">$</span>quick start</h2>
-<pre><span class="c"># 1. put your domain on Cloudflare</span>
-<span class="c"># 2. install, self-test and set up (Windows: .\run.ps1)</span>
+  <h2 id="start"><span class="ps">$</span>first time? step by step (about 30 minutes)</h2>
+<pre><span class="c"># 0. cloudflare.com: register a domain there, or move yours (wait for "Active")</span>
+
+<span class="c"># 1. your PC: download Tunnaude (or GitHub &gt; Code &gt; Download ZIP)</span>
 <span class="p">$</span> git clone https://github.com/PacifAIst/tunnaude &amp;&amp; cd tunnaude
+
+<span class="c"># 2. your PC: install, self-test, set up, start the server</span>
+<span class="c">#    Windows: powershell -ExecutionPolicy Bypass -File .\run.ps1</span>
 <span class="p">$</span> ./run.sh
-<span class="c"># 3. Cloudflare &gt; Networking &gt; Tunnels: route mcp.your-domain.com</span>
-<span class="c">#    to http://127.0.0.1:8787</span>
-<span class="p">$</span> python selftest.py --remote https://mcp.your-domain.com
-<span class="c"># 4. Claude: Customize &gt; Connectors &gt; Add custom connector</span>
-<span class="c">#    https://mcp.your-domain.com/mcp, then Connect and enter your password</span></pre>
-  <p class="muted">Full steps, troubleshooting and the security model are in the
+<span class="c">#    answer: yes / folder to share / https://mcp.your-domain.com / write? /</span>
+<span class="c">#    save the generated password in a password manager / 2FA (recommended)</span>
+<span class="c">#    ends with "Uvicorn running on http://127.0.0.1:8787": leave it open</span>
+
+<span class="c"># 3. Cloudflare dashboard &gt; Networking &gt; Tunnels &gt; Create a tunnel</span>
+<span class="c">#    run the install command it shows (as administrator), then</span>
+<span class="c">#    Routes &gt; Add route &gt; Published application:</span>
+<span class="c">#    mcp . your-domain.com  -&gt;  http://127.0.0.1:8787</span>
+
+<span class="c"># 4. your PC, second terminal: check it from outside (must end "0 failed")</span>
+<span class="c">#    Windows: .\.venv\Scripts\python.exe instead of .venv/bin/python</span>
+<span class="p">$</span> .venv/bin/python selftest.py --remote https://mcp.your-domain.com
+
+<span class="c"># 5. claude.ai: Connectors (or Plugins) &gt; Add &gt; Add custom connector</span>
+<span class="c">#    URL https://mcp.your-domain.com/mcp, OAuth, automatic registration</span>
+<span class="c">#    Add &gt; Connect &gt; enter your password on the Tunnaude page &gt; Allow</span>
+
+<span class="c"># 6. a chat: + &gt; Connectors &gt; Tunnaude on, then try the snake sample:</span>
+<span class="c">#    "Read the art files in art/, then generate a snake game that uses</span>
+<span class="c">#     them. Save it as my_snake.py."   (share the sample/snake folder)</span></pre>
+  <p class="muted">Mistakes beginners often make:</p>
+  <ul class="plain">
+    <li>Saving the password in a text file in the Tunnaude or shared folder. Use a password manager.</li>
+    <li>Closing the server window. Claude then can't reach Tunnaude. The README shows how to start it automatically.</li>
+    <li>Testing <code>mcp.your-domain.com</code> seconds after creating it. Your DNS may remember "doesn't exist" for up to 30 minutes.</li>
+  </ul>
+  <p class="muted">Every step in detail, troubleshooting and the security model are in the
   <a href="https://github.com/PacifAIst/tunnaude#readme">README</a>.</p>
 </section>
 

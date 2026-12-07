@@ -38,10 +38,30 @@ Claude (Anthropic cloud) ──HTTPS──▶ Cloudflare edge ──Named Tunnel
 
 | Area | Status |
 |---|---|
-| Connector, OAuth sign-in (password + optional 2FA), all read/write tools | Built to Anthropic's connector docs and passing `selftest.py` against a local imitation of Claude's documented flow. **Not yet run against claude.ai itself**: pressing Connect after `selftest.py --remote --login` passes is the real test |
+| Connector, OAuth sign-in (password + optional 2FA), all read/write tools | **Works on claude.ai (web), tested 7 December 2026.** Pressing Connect registered Claude automatically (DCR) and the password sign-in succeeded. Claude then used `directory_tree`, `read_image`, `read_text_file` and `write_text_file` to build the snake sample. That run had 2FA off. 2FA, token refresh and the other tools are so far covered only by `selftest.py`, against a local imitation of Claude |
+| Claude plans | Anthropic's docs say every plan can add custom connectors, and the **Free plan allows one**, which is all Tunnaude needs. Directory connectors such as Google Drive don't use up that slot |
 | File transfer on **claude.ai** | **Base64 fallback only, files ≤ 1 MiB.** claude.ai does not offer native file transfer to custom connectors |
 | Native file transfer (`io.modelcontextprotocol/files`) | **Experimental, not ratified.** Implemented to Anthropic's beta docs; tested only against Tunnaude's own imitation of Claude, never against Claude itself |
 | Anthropic MCP tunnels instead of Cloudflare | **Not available to personal accounts.** Research preview for Claude Enterprise, by request. Backend written, never run behind a real tunnel |
+
+## Start here: first-time setup, step by step (about 30 minutes)
+
+Each step says where it happens. The detailed instructions are in Steps 1–6 below.
+
+| # | Where | What you do | You know it worked when |
+|---|---|---|---|
+| 0 | cloudflare.com | Register a domain at Cloudflare, or move an existing one there (about $10 a year) | The domain shows **Active** in the Cloudflare dashboard |
+| 1 | Your PC | Download Tunnaude: `git clone https://github.com/PacifAIst/tunnaude`, or on GitHub click **Code → Download ZIP** and unzip it | You have a `tunnaude` folder containing `tunnaude.py` |
+| 2 | Your PC | Run `run.ps1` (Windows) or `run.sh` (Linux/macOS) and answer the setup questions | The window ends with `Uvicorn running on http://127.0.0.1:8787`. **Leave it open: it is the server** |
+| 3 | Cloudflare dashboard | Create a tunnel and route `mcp.your-domain.com` to `http://127.0.0.1:8787` | `https://mcp.your-domain.com/mcp` answers with **401 Unauthorized** (the browser may show a blank page). That is correct: nobody has signed in yet |
+| 4 | Your PC | `python selftest.py --remote https://mcp.your-domain.com` | It ends with `0 failed` |
+| 5 | claude.ai | Add a custom connector with URL `https://mcp.your-domain.com/mcp`, click **Connect**, enter your password | The connector shows as connected |
+| 6 | claude.ai chat | Switch Tunnaude on in the chat and try the snake sample | Claude lists your folder, looks at the sprites and writes a game |
+
+Mistakes beginners often make:
+* **Saving the password in a text file** inside the Tunnaude folder or the shared folder. Claude can read the shared folder, and `git add -A` in the Tunnaude folder would publish the file. Use a password manager.
+* **Closing the server window.** Claude then gets *Couldn't reach the MCP server*. Step 6 below makes Tunnaude start on its own.
+* **Testing a hostname you just created.** Some DNS resolvers remember "this name doesn't exist" for up to 30 minutes, so a brand-new `mcp.your-domain.com` can fail on your PC while it already works for Claude. Wait, or check it with another resolver.
 
 ## Why Tunnaude does its own OAuth (Path A)
 
@@ -97,20 +117,33 @@ must end with `0 failed` (it uses a throw-away folder, not yours). It then start
 1. **Domain warning**: type `yes` to continue.
 2. **Folder to share**: use a dedicated folder. Claude can read everything inside it, and so can
    anything that talks Claude into it, such as a malicious document. Hidden files (`.name`) are never
-   shared.
-3. **Public URL**: your hostname on your own domain, e.g. `https://mcp.tunnaude.com`.
+   shared. For a first test you can share the `sample/snake` folder inside Tunnaude (see Step 5).
+3. **Public URL**: your hostname on your own domain, e.g. `https://mcp.your-domain.com`.
    `*.trycloudflare.com` is refused.
-4. **Write access** (deletion is off by default), then a **generated password** to store in your
-   password manager.
-5. **Authenticator code** (recommended).
+4. **Write access** (deletion is off by default), then a **generated password**. Put it in a password
+   manager, **not** in a text file in the Tunnaude folder or the shared folder.
+5. **Authenticator code** (recommended): scan it with an authenticator app. You can add or change it
+   later with `python tunnaude.py totp`.
+
+Setup then starts the server. The window ends with `Uvicorn running on http://127.0.0.1:8787`.
+**Leave that window open**: Claude can only reach Tunnaude while it runs. Later, to start it again,
+run `run.ps1` / `run.sh` once more (it skips setup), or see Step 6 to make it start by itself.
+
+> **Which `python`?** Tunnaude's packages are installed in the `.venv` folder, not in your system
+> Python. Every `python …` command in this README means the `.venv` one: on Windows type
+> `.\.venv\Scripts\python.exe` instead of `python`, and on Linux/macOS `.venv/bin/python`. Run
+> these commands from the Tunnaude folder, in a second terminal so the server keeps running.
 
 ## Step 2: Create the Named Tunnel
 
 1. Cloudflare dashboard → **Networking → Tunnels → Create a tunnel**, name it `tunnaude`.
-2. Pick your OS and run the install command it shows (`cloudflared service install <TOKEN>`) in an
-   **administrator** terminal. cloudflared then runs as a service and starts at boot.
+2. Pick your OS. Cloudflare shows how to install `cloudflared` (on Windows, a download link) and a
+   command `cloudflared service install <TOKEN>`. Run that command in an **administrator** terminal
+   (Windows: right-click PowerShell → *Run as administrator*). cloudflared then runs as a service and
+   starts at boot. The tunnel shows as healthy in the dashboard within a minute.
 3. Open the tunnel → **Routes → Add route → Published application**: subdomain `mcp`, your domain,
-   Service URL **`http://127.0.0.1:8787`** (not `localhost`).
+   Service URL **`http://127.0.0.1:8787`** (not `localhost`). Cloudflare creates the DNS record for
+   `mcp.your-domain.com` itself.
 
 The command-line alternative is in `cloudflared/config.yml.example`. Then make sure that:
 * **no Access application** and **no redirect rule** applies to the hostname;
@@ -123,21 +156,47 @@ Cloudflare Free/Pro plans reject request bodies over 100 MB; Tunnaude caps uploa
 
 ```sh
 python verify.py                                                 # backends + flags, offline
-python selftest.py --remote https://mcp.tunnaude.com             # discovery through Cloudflare
-python selftest.py --remote https://mcp.tunnaude.com --login     # + real sign-in, one read-only call
+python selftest.py --remote https://mcp.your-domain.com          # discovery through Cloudflare
+python selftest.py --remote https://mcp.your-domain.com --login  # + real sign-in, one read-only call
 ```
+The `--remote` run must end with `0 failed` (13 checks). `--login` asks for your password (and code)
+and signs its test session out again when it finishes. If the hostname doesn't resolve yet, see
+"Testing a hostname you just created" in *Start here*.
 
 ## Step 4: Add the connector in Claude
 
-1. **Customize → Connectors** → **+ Add** → **Add custom connector** → URL
-   `https://mcp.tunnaude.com/mcp` → **Continue**.
-2. Sign-in method **OAuth**, **Automatic registration (DCR)**. Leave any client ID or secret empty.
-   → **Add** → **Connect**.
-3. Claude's first request gets a `401`; that is how discovery starts. Your **Tunnaude sign-in page**
-   then opens: check it says *Returns you to claude.ai*, enter your password and code, click **Allow**.
-4. In a chat: **+ → Connectors → Tunnaude** on, then paste `PROMPT.md`.
+1. Open your connectors page on claude.ai. Depending on your account it's **Customize → Connectors**
+   or a **Plugins** page with a **Connectors** filter. Click **Add** (or **+ Add**) → **Add custom
+   connector**.
+2. URL `https://mcp.your-domain.com/mcp`, name `Tunnaude` → **Continue**.
+3. Sign-in method **OAuth**. OAuth client **Automatic registration (DCR)**, which may be labelled
+   *Register automatically*. Leave any client ID or secret empty → **Add** → **Connect**.
+4. Claude's first request gets a `401`; that is how discovery starts. Your **Tunnaude sign-in page**
+   then opens: check it says *Returns you to claude.ai*, enter your password (and code, if you turned
+   2FA on), click **Allow**.
+5. In a chat: **+ → Connectors** (or **Plugins**) → turn **Tunnaude** on. Optionally paste `PROMPT.md`,
+   which tells Claude what Tunnaude is.
 
-## Step 5: Keep it running
+On the Free plan this uses your one custom connector. You can't edit the URL or the sign-in settings
+afterwards: to change them, remove the connector and add it again. To see what happened, open
+`state/audit.log`: a working connection shows `client_registered … name="Claude"`, `login_ok` and
+`tokens_issued`, followed by one `tool` line per tool call.
+
+## Step 5: Try it with the snake sample
+
+1. Make the sample reachable. Either share `sample/snake` itself during setup, or copy the
+   `sample/snake` folder into your shared folder.
+2. In a chat with Tunnaude switched on, ask:
+   *"Read the art files in art/, then generate a snake game that uses them. Save it as my_snake.py."*
+   If you copied the folder, write `sample/snake/art/` and `sample/snake/my_snake.py` instead. Use
+   a new file name, so the reference `snake.py` stays as it is.
+3. Claude looks at the four sprites with `read_image`, writes the game with `write_text_file` (it
+   asks first, unless you chose *Allow always*), and tells you how to run it.
+4. Run it from the folder that contains `my_snake.py`: `python my_snake.py` (needs Tk 8.6, see
+   [sample/snake/README.md](sample/snake/README.md)). Claude can't run programs on your computer,
+   so this step is yours.
+
+## Step 6: Keep it running
 
 Windows: `service\install-windows-task.ps1`. Linux: `service/tunnaude.service` (systemd, sandboxed).
 macOS: `service/com.tunnaude.server.plist`. If the PC sleeps or is off, Claude can't reach the server.
@@ -254,6 +313,8 @@ python tunnaude.py revoke-all      # kill switch: every Claude session signed ou
 | `serve` exits: *Quick Tunnel… refuses to start* | `public_url` is `*.trycloudflare.com`. Use a hostname on your own domain |
 | Claude: *Couldn't reach the MCP server* | Tunnaude or cloudflared not running, a Bot Fight Mode / WAF challenge, or an Access app on the hostname. Run `selftest.py --remote` |
 | Cloudflare 502 | Tunnaude isn't running, or the route points to `localhost` instead of `127.0.0.1:8787` |
+| *Could not resolve host* / the browser can't find `mcp.your-domain.com` right after you created it | Your DNS resolver cached "doesn't exist" from before the record existed (up to 30 minutes). Wait, run `ipconfig /flushdns` on Windows, or check with another resolver. Claude uses its own resolvers and is usually not affected |
+| `ModuleNotFoundError: No module named 'mcp'` (or `uvicorn`, `starlette`) | You ran the system `python`. Use the `.venv` one: `.\.venv\Scripts\python.exe` on Windows, `.venv/bin/python` on Linux/macOS |
 | Sign-in page says *Unknown client* | `revoke-all` or a reset `state/`. Remove the connector in Claude and add it again |
 | *Authorization with the MCP server failed* | Look in `state/audit.log` for `login_ok` then `tokens_issued`. If both are there, report it on `anthropics/claude-ai-mcp` with the `ofid_…` value from the error URL |
 | 421 *Invalid Host header* | `public_url` doesn't match the routed hostname |

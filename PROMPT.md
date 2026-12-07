@@ -1,8 +1,9 @@
 # Prompt to paste into Claude (after the connector is added and connected)
 
-In claude.ai the connection itself happens in **Customize → Connectors → Connect**, not inside a chat:
-that is where the expected `401`, the discovery and your password sign-in take place. Once the
-connector shows as connected and is switched on in the chat (**+ → Connectors → Tunnaude**), paste:
+In claude.ai the connection itself happens on your connectors page (**Customize → Connectors**, or
+**Plugins** on newer accounts) when you click **Connect**, not inside a chat. That is where the
+expected `401`, the discovery and your password sign-in take place. Once the connector shows as
+connected and is switched on in the chat (**+ → Connectors → Tunnaude**, or **+ → Plugins**), paste:
 
 ---
 
