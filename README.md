@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" width="320" alt="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt"></p>
+<p align="center"><img src="tunnaude_linkedin.png" width="320" alt="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt"></p>
 
 # Tunnaude
 
@@ -325,3 +325,7 @@ python tunnaude.py revoke-all      # kill switch: every Claude session signed ou
 
 Tunnaude is released under the Apache License 2.0. See [LICENSE](LICENSE). The name "Tunnaude" and
 its logo are not covered by that license; see [TRADEMARK.md](TRADEMARK.md).
+
+---
+
+<p align="center">Made with ❤️ for the Local AI Community by PacifAIst</p>
