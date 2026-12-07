@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """
 Generate the 4 snake sprites in art/ as 16x16 RGBA PNGs - standard library only (zlib + struct), no
-Pillow needed. Output is deterministic, so re-running produces byte-identical files.
+Pillow needed. The pixels are deterministic. The file bytes match only with the same zlib build: Python
+builds that use zlib-ng (e.g. 3.14 on Windows) compress the same pixels to different bytes.
 
     python make_art.py          # writes art/head.png, body.png, apple.png, wall.png
 """

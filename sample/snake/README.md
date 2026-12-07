@@ -6,7 +6,7 @@ Everything here runs locally without Claude.
 | File | What it is |
 |---|---|
 | `art/head.png`, `body.png`, `apple.png`, `wall.png` | The sprites, 110–160 bytes each |
-| `make_art.py` | Regenerates the sprites (standard library only, byte-identical output) |
+| `make_art.py` | Regenerates the sprites (standard library only, identical pixels; file bytes can differ on zlib-ng Python builds) |
 | `snake.py` | The game: turtle + tkinter, no installs |
 | `verify.py` | Checks each sprite, and prints which transfer path it takes today and once native transfer arrives |
 
