@@ -4,7 +4,7 @@
   <img src="https://raw.githubusercontent.com/PacifAIst/tunnaude/main/assets/tunnaude_linkedin.png" alt="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt">
 </p>
 
-# Tunnaude (tunnel for Claude)
+# Tunnaude (tunnel for Claude) - Check our [20-sec YoutTube Reel](https://www.youtube.com/watch?v=OzxYhWwnhjU)
 
 Share **one folder** of your home computer with Claude (claude.ai web, desktop and mobile) as a remote
 MCP connector, reached through a Cloudflare Named Tunnel on your own domain (here
