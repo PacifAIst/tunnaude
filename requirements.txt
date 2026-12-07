@@ -1,4 +1,4 @@
-# Tunnaude runtime - this exact set passes selftest.py (99 checks), tested 2026-12-07.
+# Tunnaude runtime - this exact set passes selftest.py (121 checks: 96 pass + 25 provisional), tested 2026-12-07.
 # mcp 2.3.0 is needed for MCP revision 2026-07-28 (native file transfer) and the low-level
 # Server that passes upload_required results through untouched. Python 3.10+.
 mcp==2.3.0
