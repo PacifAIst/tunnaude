@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnaude: share one folder with Claude through your own tunnel</title>
+<meta name="description" content="Tunnaude is a small self-hosted MCP server. Claude reaches one folder on your computer through a Cloudflare Named Tunnel on your own domain, behind your own password.">
+<meta name="theme-color" content="#27262C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ash:#27262C;--slate:#313037;--rule:#45434D;--fog:#9C99A3;--chalk:#E6E3E8;--pink:#FF4FA3;--deep:#B83B78;
+--mono:ui-monospace,"Cascadia Code","JetBrains Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{background:var(--ash);color:var(--chalk);font:16px/1.6 var(--mono);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0}
+a{color:var(--pink);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:2px}
+::selection{background:var(--pink);color:var(--ash)}
+.wrap{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+.narrow{max-width:43.5rem;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;padding:1.25rem 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:.6rem;color:var(--chalk);text-decoration:none;font-weight:700;letter-spacing:.02em}
+.brand:hover{color:var(--pink)}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;font-size:.9rem}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;padding:3rem 0 2.5rem}
+.hero-copy{min-width:0}
+.hero .mark{display:block;width:160px;height:100px;margin:0 0 1.25rem}
+h1{font-size:clamp(1.15rem,2.1vw,1.6rem);line-height:1.4;margin:0 0 1.25rem;font-weight:700;letter-spacing:-.01em}
+h1 .hl{color:var(--pink)}
+.lede{color:var(--fog);margin:0;max-width:34rem}
+.ph{margin:1.5rem 0 0}
+.ph a{display:inline-block;line-height:0}
+.ph img{display:block;max-width:100%}
+.hero-shot{margin:0;display:flex;justify-content:center;min-width:0}
+.hero-shot a{display:block;width:100%;max-width:36rem}
+.hero-shot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px}
+.lede strong{color:var(--chalk);font-weight:600}
+section{padding:2rem 0;border-top:1px solid var(--rule)}
+h2{font-size:1rem;margin:0 0 1rem;font-weight:600;color:var(--chalk)}
+h2 .ps{color:var(--pink);margin-right:.6ch}
+p{margin:0 0 1rem}
+.muted{color:var(--fog)}
+pre{background:var(--slate);border:1px solid var(--rule);border-left:3px solid var(--pink);border-radius:3px;margin:0 0 1rem;
+padding:1rem 1.1rem;overflow-x:auto;font:13.5px/1.55 var(--mono);color:var(--chalk);tab-size:2}
+pre .c{color:var(--fog)} pre .p{color:var(--pink)}
+dl.status{display:grid;grid-template-columns:7ch 1fr;gap:.6rem 1.25rem;margin:0}
+dl.status dt{font-weight:700}
+dl.status dd{margin:0;color:var(--fog)}
+dl.status dd b{color:var(--chalk);font-weight:600}
+.yes{color:var(--pink)} .part{color:#E7A6C8} .no{color:var(--fog)}
+.req{border:1px solid var(--deep);background:linear-gradient(var(--slate),var(--slate)) padding-box;border-radius:3px;padding:1rem 1.1rem}
+.req p:last-child{margin:0}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{padding-left:2ch;text-indent:-2ch}
+ul.plain li::before{content:"- ";color:var(--pink)}
+footer{max-width:43.5rem;margin:0 auto;border-top:1px solid var(--rule);padding:1.75rem 0 3rem;color:var(--fog);font-size:.85rem}
+footer p{margin:0 0 .4rem}
+/* the one moment: the tuna swims in, blows its bubbles, then the cursor blinks */
+.mark .fish{animation:swim .9s cubic-bezier(.2,.7,.2,1) both}
+.mark .b1,.mark .b2,.mark .b3{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.mark .b1{animation-delay:.75s}.mark .b2{animation-delay:.9s}.mark .b3{animation-delay:1.05s}
+.mark .cursor{animation:blink 1.06s steps(1) 1.6s infinite}
+.cursor-txt{animation:blink 1.06s steps(1) infinite}
+@keyframes swim{from{transform:translateX(-16px);opacity:0}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes blink{50%{opacity:0}}
+.cursor-txt{display:inline-block;width:.6em;height:1.05em;background:var(--pink);vertical-align:-.15em;margin-left:.15em}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:1.75rem;padding-top:2rem}.hero-shot a{max-width:30rem}}
+@media (max-width:640px){nav{gap:.4rem .9rem}dl.status{grid-template-columns:1fr;gap:.15rem}dl.status dd{margin-bottom:.7rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mark .fish,.mark .b1,.mark .b2,.mark .b3,.mark .cursor,.cursor-txt{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 128 84" width="44" height="28" class="mini" aria-hidden="true"><g class="fish"><path d="M33 52C26 44 18 34 8 24C15 40 15 64 8 80C18 70 26 60 33 52Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="3" stroke-linejoin="round"/><path d="M70 26L80 8L90 25Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="3" stroke-linejoin="round"/><path d="M74 79L82 92L88 78Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="3" stroke-linejoin="round"/><path d="M30 52C42 26 74 20 98 25C114 28 126 40 128 52C126 64 114 76 98 79C74 84 42 78 30 52Z" fill="#A9A6B0"/><path d="M30 52C42 26 74 20 98 25C114 28 126 40 128 52C108 46 66 44 30 52Z" fill="#5E5B66"/><path d="M36 58C52 72 80 78 100 74C114 70 124 62 128 54C108 60 64 62 36 58Z" fill="#DAD7DE"/><path d="M30 52C42 26 74 20 98 25C114 28 126 40 128 52C126 64 114 76 98 79C74 84 42 78 30 52Z" fill="none" stroke="#2A2930" stroke-width="3" stroke-linejoin="round"/><path d="M94 56C86 60 78 66 72 70C82 70 90 66 96 60Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="2.4" stroke-linejoin="round"/><circle cx="108" cy="57" r="3.4" fill="#FF4FA3" opacity=".55"/><circle cx="112" cy="43" r="9" fill="#fff" stroke="#2A2930" stroke-width="2.5"/><circle cx="114.5" cy="42" r="4.6" fill="#2A2930"/><circle cx="116" cy="40.4" r="1.6" fill="#fff"/><path d="M126 56Q121 61.5 115 58.5" fill="none" stroke="#2A2930" stroke-width="2.7" stroke-linecap="round"/></g></svg>tunnaude</a>
+  <nav aria-label="Project">
+    <a href="#req">one-time tutorial</a>
+    <a href="https://github.com/PacifAIst/tunnaude" target="_blank" rel="noopener">verifiable open source at GitHub&nearr;</a>
+    <a href="https://www.youtube.com/watch?v=OzxYhWwnhjU" target="_blank" rel="noopener">reel&nearr;</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero">
+  <div class="hero-copy">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100" class="mark" role="img" aria-label="Tunnaude logo: a cheerful tuna blowing a bubble with a command prompt"><g class="fish"><path d="M33 52C26 44 18 34 8 24C15 40 15 64 8 80C18 70 26 60 33 52Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="2.4" stroke-linejoin="round"/><path d="M70 26L80 8L90 25Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="2.4" stroke-linejoin="round"/><path d="M74 79L82 92L88 78Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 52C42 26 74 20 98 25C114 28 126 40 128 52C126 64 114 76 98 79C74 84 42 78 30 52Z" fill="#A9A6B0"/><path d="M30 52C42 26 74 20 98 25C114 28 126 40 128 52C108 46 66 44 30 52Z" fill="#5E5B66"/><path d="M36 58C52 72 80 78 100 74C114 70 124 62 128 54C108 60 64 62 36 58Z" fill="#DAD7DE"/><path d="M30 52C42 26 74 20 98 25C114 28 126 40 128 52C126 64 114 76 98 79C74 84 42 78 30 52Z" fill="none" stroke="#2A2930" stroke-width="2.4" stroke-linejoin="round"/><path d="M42 40L46 34L49 39Z" fill="#FF4FA3"/><path d="M50 35L54 29L57 34Z" fill="#FF4FA3"/><path d="M58 31L62 25L65 30Z" fill="#FF4FA3"/><path d="M42 65L46 71L49 66Z" fill="#FF4FA3"/><path d="M50 69L54 75L57 70Z" fill="#FF4FA3"/><path d="M58 72L62 78L65 73Z" fill="#FF4FA3"/><path d="M104 34Q97 52 104 68" fill="none" stroke="#2A2930" stroke-width="2.0" stroke-linecap="round"/><path d="M94 56C86 60 78 66 72 70C82 70 90 66 96 60Z" fill="#FF4FA3" stroke="#2A2930" stroke-width="1.9" stroke-linejoin="round"/><circle cx="108" cy="57" r="3.4" fill="#FF4FA3" opacity=".55"/><circle cx="112" cy="43" r="9" fill="#fff" stroke="#2A2930" stroke-width="2.0"/><circle cx="114.5" cy="42" r="4.6" fill="#2A2930"/><circle cx="116" cy="40.4" r="1.6" fill="#fff"/><path d="M126 56Q121 61.5 115 58.5" fill="none" stroke="#2A2930" stroke-width="2.2" stroke-linecap="round"/></g><circle class="b1" cx="134" cy="45" r="2.6" fill="none" stroke="#FF4FA3" stroke-width="1.6"/><circle class="b2" cx="140.5" cy="34" r="4.2" fill="none" stroke="#FF4FA3" stroke-width="1.8"/><g class="b3"><circle cx="147" cy="16" r="11.5" fill="#313037" stroke="#FF4FA3" stroke-width="2"/><path d="M141 11.5L145.5 16L141 20.5" fill="none" stroke="#E6E3E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect class="cursor" x="147.5" y="18.5" width="6" height="2.6" fill="#FF4FA3"/></g></svg>
+    <h1>With a <span class="hl">free Claude web account</span>, you can now run local files—just like with a paid subscription—without needing to integrate them into VS Code, CLI or other tools, simply need your browser and a free tunnel. Runs in macOS, Windows and Linux.<span class="cursor-txt" aria-hidden="true"></span></h1>
+    <p class="lede">Tunnaude (Tunnel for Claude) is a small MCP server you run at home. <strong>Share one folder of your computer with Claude,</strong> then Claude reaches it through a Cloudflare tunnel on
+    <strong>your own domain</strong>, and <strong>your password</strong> is the only way in. Nothing is opened on your router.</p>
+    <p class="ph" style="text-align: center; margin: 1.5em 0;"><a href="https://www.producthunt.com/products/tunnaude/reviews?utm_source=badge-product_rating&utm_medium=badge&utm_source=badge-tunnaude" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/product_rating.svg?product_id=1408050&theme=light" alt="Tunnaude&#0032;—&#0032;Let&#0032;Free&#0045;tier&#0032;Claude&#0032;WEB&#0032;work&#0032;in&#0032;your&#0032;local&#0032;files | Product Hunt" style="width: 242px; height: 108px;" width="242" height="108" /></a></p>
+  </div>
+  <figure class="hero-shot">
+      <img src="tunnaude.png" width="1260" height="1575" fetchpriority="high" decoding="async"
+        alt="Claude on the Free plan working with files on my own PC. Step 1: the Tunnaude connector is switched on and Claude reads the 16×16 sprites in the shared folder. Step 2: Claude builds a snake game that can be played right inside the chat.">
+  </figure>
+</div>
+
+<div class="narrow">
+<section aria-labelledby="run">
+  <h2 id="run"><span class="ps">$</span>python tunnaude.py serve</h2>
+<pre><span class="c">Tunnaude 1.1.0</span>
+  sharing      : ~/TunnaudeShare   [read/write]
+  listening    : http://127.0.0.1:8787
+  connector URL: https://mcp.your-domain.com/mcp
+  2-factor     : on
+  tunnel       : cloudflare - Cloudflare Named Tunnel on your own domain
+  on claude.ai : Base64 fallback only (up to 1 MiB)</pre>
+  <p class="muted">Claude gets tools to list, search, read and view files in that one folder, and, if you allow it,
+  to write, edit, move and save files. Hidden files and anything outside the folder are never reachable.</p>
+</section>
+
+<section aria-labelledby="status">
+  <h2 id="status"><span class="ps">$</span>python verify.py</h2>
+  <p class="muted">What works today, checked 7 December 2026:</p>
+  <dl class="status">
+    <dt class="yes">yes</dt>
+    <dd><b>Connector, sign-in and tools.</b> Password plus optional authenticator code, OAuth with PKCE,
+    read and write tools. <b>Works on claude.ai</b> (tested 7 December 2026): Claude registered itself,
+    signed in with the password, looked at the snake sprites and wrote the game into the shared folder.
+    Claude's Free plan allows one custom connector, which is all Tunnaude needs.</dd>
+    <dt class="part">base64</dt>
+    <dd><b>File transfer on claude.ai.</b> Files up to 1 MiB, sent inline. claude.ai does not offer native file
+    transfer to custom connectors. <strong>So this is a limitation you must consider.</strong></dd>
+    <dt class="part">draft</dt>
+    <dd><b>Native file transfer.</b> Built to an experimental, not ratified MCP extension and tested only against
+    Tunnaude's own imitation of Claude. It switches on per call if a client supports it.</dd>
+    <dt class="no">no</dt>
+    <dd><b>Anthropic's own MCP tunnels.</b> A research preview for Claude Enterprise organizations. The backend is
+    written but has never run behind a real one. This will be updated once released.</dd>
+  </dl>
+</section>
+
+<section aria-labelledby="path">
+  <h2 id="path"><span class="ps">$</span>how a request travels</h2>
+<pre>claude.ai
+  │  https
+  ▼
+cloudflare edge
+  │  named tunnel, opened outbound by your computer
+  ▼
+cloudflared
+  │  http://127.0.0.1:8787
+  ▼
+tunnaude          oauth sign-in + mcp tools
+  │
+  ▼
+your shared folder</pre>
+</section>
+
+<section aria-labelledby="req">
+  <h2 id="req"><span class="ps">$</span>before you start</h2>
+  <div class="req">
+    <p><b>You need a domain on Cloudflare</b> (about $10 a year). Free Quick Tunnels
+    (<code>*.trycloudflare.com</code>) get a new URL every time they restart, which breaks the connector,
+    so Tunnaude refuses to run on them. Free stable-URL services exist (Tailscale Funnel, ngrok's free dev domain), but Tunnaude has not been tested with them.</p>
+    <p><a href="https://www.cloudflare.com/products/registrar/">Register or transfer a domain at Cloudflare</a></p>
+  </div>
+</section>
+
+<section aria-labelledby="start">
+  <h2 id="start"><span class="ps">$</span>one-time tutorial step by step (about 10 minutes)</h2>
+<pre><span class="c"># 0. cloudflare.com: register a domain there, or move yours (wait for "Active")</span>
+
+<span class="c"># 1. your PC: download Tunnaude (or GitHub &gt; Code &gt; Download ZIP)</span>
+<span class="p">$</span> git clone https://github.com/PacifAIst/tunnaude &amp;&amp; cd tunnaude
+
+<span class="c"># 2. your PC: install, self-test, set up, start the server</span>
+<span class="c">#    Windows: powershell -ExecutionPolicy Bypass -File .\run.ps1</span>
+<span class="p">$</span> ./run.sh
+<span class="c">#    answer: yes / folder to share / https://mcp.your-domain.com / write? /</span>
+<span class="c">#    save the generated password in a password manager / 2FA (recommended)</span>
+<span class="c">#    ends with "Uvicorn running on http://127.0.0.1:8787": leave it open</span>
+
+<span class="c"># 3. Cloudflare dashboard &gt; Networking &gt; Tunnels &gt; Create a tunnel</span>
+<span class="c">#    run the install command it shows (as administrator), then</span>
+<span class="c">#    Routes &gt; Add route &gt; Published application:</span>
+<span class="c">#    mcp . your-domain.com  -&gt;  http://127.0.0.1:8787</span>
+
+<span class="c"># 4. your PC, second terminal: check it from outside (must end "0 failed")</span>
+<span class="c">#    Windows: .\.venv\Scripts\python.exe instead of .venv/bin/python</span>
+<span class="p">$</span> .venv/bin/python selftest.py --remote https://mcp.your-domain.com
+
+<span class="c"># 5. claude.ai: Connectors (or Plugins) &gt; Add &gt; Add custom connector</span>
+<span class="c">#    URL https://mcp.your-domain.com/mcp, OAuth, automatic registration</span>
+<span class="c">#    Add &gt; Connect &gt; enter your password on the Tunnaude page &gt; Allow</span>
+
+<span class="c"># 6. a chat: + &gt; Connectors &gt; Tunnaude on, then try the snake sample:</span>
+<span class="c">#    "Read the art files in art/, then generate a snake game that uses</span>
+<span class="c">#     them. Save it as my_snake.py."   (share the sample/snake folder)</span></pre>
+  <p class="muted">Mistakes beginners often make:</p>
+  <ul class="plain">
+    <li>Saving the password in a text file in the Tunnaude or shared folder. Use a password manager.</li>
+    <li>Closing the server window. Claude then can't reach Tunnaude. The README shows how to start it automatically.</li>
+    <li>Testing <code>mcp.your-domain.com</code> seconds after creating it. Your DNS may remember "doesn't exist" for up to 30 minutes.</li>
+  </ul>
+  <p class="muted">Every step in detail, troubleshooting and the security model are in the
+  <a href="https://github.com/PacifAIst/tunnaude#readme">README</a>.</p>
+</section>
+
+<section aria-labelledby="sec">
+  <h2 id="sec"><span class="ps">$</span>what keeps it yours</h2>
+  <ul class="plain">
+    <li>Your password (scrypt-hashed) and an optional authenticator code, with lockout after repeated failures.</li>
+    <li>Short-lived tokens that rotate; reusing an old one signs that session out.</li>
+    <li>One folder only: <code>..</code>, symlinks out of it and hidden files are blocked.</li>
+    <li>The server listens on 127.0.0.1; only the tunnel reaches it.</li>
+    <li>Every sign-in and tool call is written to a local audit log, and <code>revoke-all</code> signs every session out at once.</li>
+  </ul>
+</section>
+</div>
+</main>
+
+<footer>
+  <p>Tunnaude is released under the Apache License 2.0. The Tunnaude name and logo are not covered by it; forks must rename.</p>
+  <p>Independent open-source project, not affiliated with or endorsed by Anthropic or Cloudflare.</p>
+  <p><a href="https://github.com/PacifAIst/tunnaude">github.com/PacifAIst/tunnaude</a></p>
+</footer>
+</div>
+</body>
+</html>
