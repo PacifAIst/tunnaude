@@ -329,7 +329,8 @@ python tunnaude.py revoke-all      # kill switch: every Claude session signed ou
 
 Tunnaude is released under the Apache License 2.0. See [LICENSE](LICENSE). The name "Tunnaude" and
 its logo are not covered by that license; see [TRADEMARK.md](TRADEMARK.md).
-
 ---
 
-<p align="center">Made with ❤️ for the Local AI Community by PacifAIst</p>
+<p align="center">Made with ❤️ for the Local AI Community by PacifAIst </br> <a href="https://whydonate.com/en/fundraising/support-100-free-open-source-github-repositories/">
+  <img src="assets/button.png" alt="Donate" height="84">
+</a> </p>
